@@ -1,0 +1,14 @@
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\bin\Debug\net10.0\workshop02_otcalculator_method.exe
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\bin\Debug\net10.0\workshop02_otcalculator_method.deps.json
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\bin\Debug\net10.0\workshop02_otcalculator_method.runtimeconfig.json
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\bin\Debug\net10.0\workshop02_otcalculator_method.dll
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\bin\Debug\net10.0\workshop02_otcalculator_method.pdb
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net10.0\workshop02_otcalculator_method.GeneratedMSBuildEditorConfig.editorconfig
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net10.0\workshop02_otcalculator_method.AssemblyInfoInputs.cache
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net10.0\workshop02_otcalculator_method.AssemblyInfo.cs
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net10.0\workshop02_otcalculator_method.csproj.CoreCompileInputs.cache
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net10.0\workshop02_otcalculator_method.dll
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net10.0\refint\workshop02_otcalculator_method.dll
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net10.0\workshop02_otcalculator_method.pdb
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net10.0\workshop02_otcalculator_method.genruntimeconfig.cache
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net10.0\ref\workshop02_otcalculator_method.dll
