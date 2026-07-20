@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("workshop02_otcalculator_method")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0722858b843b834748c849a08d69ce8109f9e91a")]
 [assembly: System.Reflection.AssemblyProductAttribute("workshop02_otcalculator_method")]
 [assembly: System.Reflection.AssemblyTitleAttribute("workshop02_otcalculator_method")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

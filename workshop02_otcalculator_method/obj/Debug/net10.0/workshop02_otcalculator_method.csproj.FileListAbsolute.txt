@@ -12,3 +12,4 @@ D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net1
 D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net10.0\workshop02_otcalculator_method.pdb
 D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net10.0\workshop02_otcalculator_method.genruntimeconfig.cache
 D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net10.0\ref\workshop02_otcalculator_method.dll
+D:\skill\csharp\workshop11_started\workshop02_otcalculator_method\obj\Debug\net10.0\workshop02_otcalculator_method.sourcelink.json

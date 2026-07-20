@@ -86,18 +86,19 @@ static int ReadShift()
         Console.WriteLine("Shift");
         Console.WriteLine("1 = Day");
         Console.WriteLine("2 = Night");
+        Console.WriteLine("3 = Afternoon");
         Console.Write("Select Shift: ");
 
         string? input = Console.ReadLine();
 
         bool isValid = int.TryParse(input, out int shiftValue);
 
-        if (isValid && shiftValue is 1 or 2)
+        if (isValid && shiftValue is 1 or 2 or 3)
         {
             return shiftValue;
         }
 
-        Console.WriteLine("Shift must be 1 or 2.");
+        Console.WriteLine("Shift must be 1, 2 & 3");
     }
 }
 
@@ -109,6 +110,7 @@ static (string ShiftName, decimal OtRate) GetShiftInformation(
     {
         1 => ("Day", 100m),
         2 => ("Night", 120m),
+        3 => ("Afternoon", 110m),
         _ => ("Unknown", 0m)
     };
 }
