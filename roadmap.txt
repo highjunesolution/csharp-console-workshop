@@ -1,0 +1,76 @@
+Roadmap ทั้งหมด
+Phase 1: พื้นฐานภาษา C#
+Workshop	เนื้อหา	สิ่งที่ทำ
+1	Program, Variable, Data Type, Input/Output	โปรแกรมคำนวณค่า OT
+2	if, switch, Loop, Method	ตรวจสอบกะและเวลาทำงาน
+3	Array, List<T>, Dictionary	เก็บรายชื่อพนักงาน
+4	Class, Object, Constructor, Property	สร้าง Employee และ Shift
+5	Encapsulation, Inheritance, Abstraction	ออกแบบระบบพนักงาน
+6	Interface, Dependency Injection	แยก Service ออกจากโปรแกรม
+7	LINQ	Filter, Search, Group ข้อมูล
+8	Exception, Nullable, File และ JSON	บันทึกข้อมูลลงไฟล์
+9	async / await, HTTP Client	เรียก API ภายนอก
+
+    สิ่งที่ต้องเข้าใจจริงในช่วงนี้คือ:
+
+    Variable → Method → Class → Interface → Dependency Injection
+
+    ไม่ใช่แค่จำว่าเขียน Syntax อย่างไร แต่ต้องเข้าใจว่าแต่ละอย่างช่วยแบ่งหน้าที่ของโปรแกรมอย่างไร
+
+Phase 2: Database และ Web API
+Workshop	เนื้อหา	สิ่งที่ทำ
+10	SQL จาก C# และ Connection String	อ่านข้อมูลพนักงาน
+11	Entity Framework Core	เชื่อม SQL Server
+12	Migration และ Database First	สร้างและอ่านโครงสร้างฐานข้อมูล
+13	ASP.NET Core Minimal API	สร้าง Employee API
+14	Controller API	แยก Endpoint เป็น Controller
+15	DTO และ Validation	ป้องกันข้อมูลไม่ถูกต้อง
+16	Service และ Repository	จัดโครงสร้างระบบ
+17	CRUD แบบครบวงจร	Employee และ Route API
+18	Pagination, Search, Sorting	API สำหรับตาราง Admin
+
+EF Core เป็นระบบจัดการข้อมูลของ .NET และมี Provider สำหรับเชื่อมต่อ SQL Server โดยตรงผ่านแพ็กเกจ Microsoft.EntityFrameworkCore.SqlServer
+
+
+Phase 3: ระบบระดับใช้งานจริง
+Workshop	เนื้อหา	สิ่งที่ทำ
+19	Authentication	Login และ Password Hash
+20	JWT	ออก Token สำหรับ API
+21	Authorization	Role และ Permission
+22	Middleware	Global Error Handling
+23	Logging	บันทึก Request และ Error
+24	Unit Test	ทดสอบ Service
+25	Integration Test	ทดสอบ API
+26	ASP.NET Core MVC	สร้างหน้า Admin
+27	Bootstrap + Fetch API	เชื่อมหน้าเว็บกับ Backend
+28	Publish และ IIS	Deploy ระบบจริง
+29	Production Configuration	Environment และ Secret
+30	Final Project Review	ตรวจระบบแบบ Code Review
+
+
+โครงสร้างโปรเจกต์สุดท้าย
+
+TransportManagement/
+│
+├── TransportManagement.Api/
+│   ├── Controllers/
+│   ├── Middleware/
+│   └── Program.cs
+│
+├── TransportManagement.Application/
+│   ├── DTOs/
+│   ├── Interfaces/
+│   └── Services/
+│
+├── TransportManagement.Domain/
+│   ├── Entities/
+│   └── Enums/
+│
+├── TransportManagement.Infrastructure/
+│   ├── Data/
+│   ├── Repositories/
+│   └── Migrations/
+│
+└── TransportManagement.Tests/
+
+ตอนเริ่มต้นจะยังไม่ใช้โครงสร้างใหญ่แบบนี้ เพราะจะทำให้สับสน เราจะเริ่มจากไฟล์เดียวก่อน แล้วค่อยแยกออกเมื่อเห็นปัญหาจริง
