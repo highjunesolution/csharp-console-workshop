@@ -3,6 +3,7 @@ namespace workshop05_inheritance_abs_interface.Services
     public class EmployeeService : IEmployeeService // EmployeeService implements IEmployeeService
     {
         private readonly List<Employee> _employees = new();
+        // private List<Employee> _employees = new List<Employee>(); เหมือนกัน
 
         public void Add(Employee employee)
         {

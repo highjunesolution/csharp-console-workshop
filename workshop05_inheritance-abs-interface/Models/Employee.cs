@@ -24,6 +24,9 @@ namespace workshop05_inheritance_abs_interface
         // แต่ class แม่ไม่รู้ว่าจะคำนวณยังไง
         public abstract decimal CalculatePay(); // สังเกตว่าไม่มี {} เพราะ class แม่ไม่ได้ implement
 
+        // จริงๆ ก็ไม่สามารถเรียกใช้งานแบบ Employee employee = new Employee() ได้อยู่แล้ว
+        // เพราะ ตอนประกาศ class ใช้ abstract class Employee
+        // แต่ก็ควรกำหนด access modifier เป็น protected แทน public เพื่อให้สื่อความหมายและสอดคล้องกับทำงาน จะดีกว่า
         protected Employee(string employeeCode, string fullName, string department)
         {
             if (string.IsNullOrWhiteSpace(employeeCode))
