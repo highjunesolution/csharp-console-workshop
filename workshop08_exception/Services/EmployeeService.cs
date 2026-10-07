@@ -10,7 +10,7 @@ public class EmployeeService : IEmployeeService // EmployeeService เป็น�
 
     public void Add(Employee employee)
     {
-        if(FindByCode(employee.EmployeeCode) is null)
+        if(FindByCode(employee.EmployeeCode) is not null)
         {
             throw new DuplicateEmployeeException(employee.EmployeeCode);
         }
