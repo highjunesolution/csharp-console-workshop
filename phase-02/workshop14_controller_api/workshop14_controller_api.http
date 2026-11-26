@@ -1,0 +1,14 @@
+@workshop14_controller_api_HostAddress = http://localhost:5203
+
+GET {{workshop14_controller_api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+GET {{workshop14_controller_api_HostAddress}}/api/employees
+Accept: application/json
+
+###
+
+GET {{workshop14_controller_api_HostAddress}}/api/employees/abc
+Accept: application/json
