@@ -1,0 +1,17 @@
+@workshop15_dto_validation_HostAddress = http://localhost:5058
+
+GET {{workshop15_dto_validation_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+POST {{workshop15_dto_validation_HostAddress}}/api/employees
+Content-Type: application/json
+
+{
+  "employeeCode": "260501",
+  "fullName": "Tony Developer",
+  "department": "MIS"
+}
+
+###
+GET {{workshop15_dto_validation_HostAddress}}/api/employees/6
