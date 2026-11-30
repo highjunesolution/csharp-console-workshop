@@ -1,0 +1,16 @@
+CREATE DATABASE CSharpWorkshop;
+GO
+
+USE CSharpWorkshop;
+GO
+
+CREATE TABLE Employees
+(
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    EmployeeCode VARCHAR(20) NOT NULL UNIQUE,
+    FullName NVARCHAR(100) NOT NULL,
+    Department NVARCHAR(50) NULL,
+    IsActive BIT NOT NULL DEFAULT 1
+);
+
+GO

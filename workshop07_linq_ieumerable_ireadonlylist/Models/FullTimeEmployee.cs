@@ -1,49 +1,38 @@
-using System;
-using workshop07_linq_ieumerable_ireadonlylist.Models;
 using workshop07_linq_ieumerable_ireadonlylist.Services;
 
-namespace workshop07_linq_ieumerable_ireadonlylist;
-
-public class FullTimeEmployee : Employee, IEditableEmployee
+namespace workshop07_linq_ieumerable_ireadonlylist.Models
 {
-    public decimal OtHours { get; private set; }
-    public decimal OtRate { get; private set; }
-
-    public FullTimeEmployee(
-        string employeeCode,
-        string fullName,
-        string department,
-        decimal otHours,
-        decimal otRate
-    )
-        : base(employeeCode, fullName, department)
+    public class FullTimeEmployee : Employee, IEditableEmployee
     {
-        if (otHours < 0)
+        public decimal OtHours { get; private set; }
+        public decimal OtRate { get; private set; }
+
+        public FullTimeEmployee(string employeeCode, string fullName, string department, decimal otHours, decimal otRate) : base(employeeCode, fullName, department)
         {
-            throw new ArgumentException("OT hours cannot be negative");
+            if (otHours < 0)
+            {
+                throw new ArgumentException("OT Hours cannot be negative");
+            }
+            if (otRate < 0)
+            {
+                throw new ArgumentException("OT Rate cannot be negative");
+            }
+
+            OtHours = otHours;
+            OtRate = otRate;
         }
 
-        if (otRate < 0)
+        public override decimal CalculatePay() => OtHours * OtRate;
+
+        public void ChangeDepartment(string department)
         {
-            throw new ArgumentException("OT rate cannot be negative");
+            if (string.IsNullOrWhiteSpace(department))
+            {
+                throw new ArgumentException("Department is required");
+            }
+
+            Department = department.Trim();
         }
 
-        OtHours = otHours;
-        OtRate = otRate;
-    }
-
-    public override decimal CalculatePay()
-    {
-        return OtHours * OtRate;
-    }
-
-    public void ChangeDepartment(string department)
-    {
-        if(string.IsNullOrWhiteSpace(department))
-        {
-            throw new ArgumentException("Department is required");
-        }
-
-        Department = department.Trim();
     }
 }

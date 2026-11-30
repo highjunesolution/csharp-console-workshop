@@ -1,0 +1,26 @@
+[
+  {
+    "employeeCode": "260129",
+    "fullName": "Jirayu Suriwan",
+    "department": "Super NOVA",
+    "salary": 18000,
+    "createdAt": "2026-10-16T13:50:23.4579943+07:00",
+    "updatedAt": "2026-10-16T13:51:19.712807+07:00"
+  },
+  {
+    "employeeCode": "236002",
+    "fullName": "James",
+    "department": "C0",
+    "salary": 16200,
+    "createdAt": "2026-10-16T13:50:23.4599705+07:00",
+    "updatedAt": null
+  },
+  {
+    "employeeCode": "1",
+    "fullName": "Manuel Neuer",
+    "department": "Germany",
+    "salary": 200000,
+    "createdAt": "2026-10-16T13:51:19.7125552+07:00",
+    "updatedAt": null
+  }
+]
