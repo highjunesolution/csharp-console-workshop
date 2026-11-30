@@ -1,0 +1,20 @@
+@workshop16_service_repository_layer_HostAddress = http://localhost:5044
+
+GET {{workshop16_service_repository_layer_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+GET {{workshop16_service_repository_layer_HostAddress}}/api/employees
+
+###
+GET {{workshop16_service_repository_layer_HostAddress}}/api/employees/4
+
+### 
+POST {{workshop16_service_repository_layer_HostAddress}}/api/employees
+Content-Type: application/json
+
+{
+    "employeeCode": "260001",
+    "fullName": "Tony James",
+    "department": "Network"
+}
