@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using workshop16_service_repository_layer.Data;
+using workshop16_service_repository_layer.Repositories;
+using workshop16_service_repository_layer.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,10 +17,13 @@ builder.Services.AddDbContext<AppDbContext>(
     }
 );
 
+
 builder.Services.AddControllers();
 
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 
 var app = builder.Build();
 
