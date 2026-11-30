@@ -1,0 +1,6 @@
+@workshop16_service_repository_layer_HostAddress = http://localhost:5044
+
+GET {{workshop16_service_repository_layer_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
