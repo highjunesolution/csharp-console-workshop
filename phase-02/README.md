@@ -1,15 +1,69 @@
-# Phase 2: Database & ASP.NET Core Web API
+# Phase 2 — Database & ASP.NET Core Web API
 
-Phase 1 ปูพื้นฐาน C# ที่จำเป็นไว้แล้ว ไม่ว่าจะเป็น Class, `List<T>`, Interface, Dependency Injection, LINQ, Exception, Nullable และ `async` / `await`
+> นำพื้นฐาน C# จาก Phase 1 มาสร้าง Backend ที่เชื่อมต่อ SQL Server ตั้งแต่ ADO.NET และ EF Core ไปจนถึง Controller API, DTO, Service, Repository และ Full CRUD
 
-ใน Phase 2 เราจะนำความรู้เหล่านั้นมาใช้กับระบบที่ใกล้เคียงงานจริงมากขึ้น ข้อมูลจะไม่ได้อยู่แค่ใน Memory, JSON File หรือ External API แต่จะถูกจัดเก็บและอ่านจาก SQL Server
+## สถานะปัจจุบัน
+
+| รายการ | สถานะ |
+|---|---|
+| Workshop ที่มีใน Repository | **10–17** |
+| Workshop ล่าสุด | **17 — Full CRUD** |
+| Workshop ถัดไป | **18 — Search, Sorting & Pagination** |
+| Technology | .NET 10, ASP.NET Core, EF Core 10, SQL Server |
+
+> [!IMPORTANT]
+> Workshop 17 มี source code หนึ่งบรรทัดที่ต้องแก้จาก `request.IsActive` เป็น `request.IsActive.Value` จึงจะ build ผ่าน รายละเอียดอยู่ใน [Workshop 17 — จุดที่ต้องแก้ใน Source Code](./workshop17_full_crud/README.md#จุดที่ต้องแก้ใน-source-code-ปัจจุบัน)
+
+## สารบัญ
+
+- [ภาพรวมเส้นทางการเรียน](#ภาพรวมเส้นทางการเรียน)
+- [เป้าหมายของ Phase 2](#เป้าหมายของ-phase-2)
+- [สิ่งที่ต้องเตรียม](#สิ่งที่ต้องเตรียม)
+- [Workshop ทั้งหมด](#workshop-ทั้งหมด)
+- [Phase 2A — Database](#phase-2a--database)
+- [Phase 2B — ASP.NET Core Web API](#phase-2b--aspnet-core-web-api)
+- [Architecture ที่ค่อย ๆ พัฒนา](#architecture-evolution)
+- [ความรู้จาก Phase 1 ถูกนำมาใช้อย่างไร](#ความรู้จาก-phase-1-ถูกนำมาใช้อย่างไร)
+- [โครงสร้าง Repository](#โครงสร้าง-repository)
+- [แนวทางการเรียน](#แนวทางการเรียน)
+- [Project หลัก](#project-หลัก)
+- [ขั้นตอนถัดไป](#ขั้นตอนถัดไป)
+
+---
+
+## ภาพรวมเส้นทางการเรียน
+
+Phase 1 ปูพื้นฐาน C# เช่น Class, Collection, Interface, LINQ, Exception, Nullable และ `async` / `await`
+
+Phase 2 นำพื้นฐานเหล่านั้นมาเชื่อมกับ Database และเปิดเป็น Web API ที่ Client สามารถเรียกผ่าน HTTP
+
+```mermaid
+flowchart LR
+    P1[Phase 1<br/>C# Fundamentals]
+    W10[10<br/>ADO.NET]
+    W11[11<br/>EF Core]
+    W12[12<br/>Migrations]
+    W13[13<br/>Minimal API]
+    W14[14<br/>Controller API]
+    W15[15<br/>DTO & Validation]
+    W16[16<br/>Service & Repository]
+    W17[17<br/>Full CRUD]
+    W18[18<br/>Search, Sort, Pagination]
+
+    P1 --> W10 --> W11 --> W12 --> W13 --> W14 --> W15 --> W16 --> W17 -. ถัดไป .-> W18
+
+    classDef complete fill:#dcfce7,stroke:#16a34a,color:#052e16
+    classDef next fill:#fef3c7,stroke:#d97706,color:#451a03
+    class P1,W10,W11,W12,W13,W14,W15,W16,W17 complete
+    class W18 next
+```
 
 ```text
 Phase 1
 C# Fundamentals
       ↓
 Phase 2A
-SQL Server + EF Core
+SQL Server + ADO.NET + EF Core
       ↓
 Phase 2B
 ASP.NET Core Web API
@@ -18,111 +72,142 @@ Phase 3
 Production + MVC + Deployment
 ```
 
-> **สถานะปัจจุบัน**
->
-> กำลังเรียน **Workshop 10 — C# เชื่อมต่อ SQL Server ด้วย ADO.NET**
-
 ---
 
 ## เป้าหมายของ Phase 2
 
-เมื่อจบ Phase นี้ เราจะสามารถ:
+เมื่อจบ Phase นี้ เราควรสามารถ:
 
-- เชื่อม C# กับ SQL Server
-- เข้าใจการทำงานของ ADO.NET
-- ใช้ Entity Framework Core จัดการข้อมูล
-- สร้างและใช้งาน Database Migration
-- พัฒนา ASP.NET Core Minimal API
-- พัฒนา Controller-based Web API
-- ออกแบบ DTO และ CRUD Endpoint
-- นำพื้นฐานทั้งหมดไปต่อยอดเป็นระบบ Employee Transport Management
+- เชื่อมต่อ C# กับ SQL Server
+- อธิบายการทำงานของ `SqlConnection`, `SqlCommand` และ `SqlDataReader`
+- ใช้ EF Core เพื่อ Query และบันทึกข้อมูลแบบ Async
+- เข้าใจ `DbContext`, `DbSet`, LINQ และ Change Tracking
+- จัดการ Database Schema ด้วย Migrations หรือ Database First
+- สร้าง ASP.NET Core Minimal API และ Controller-based API
+- ออกแบบ Route, Model Binding และ HTTP Response
+- แยก Entity ออกจาก Request/Response DTO
+- ตรวจสอบข้อมูลด้วย Data Annotations และ `[ApiController]`
+- แยก Controller, Service, Repository และ Data Layer
+- เลือก DI Service Lifetime ได้เหมาะสม
+- สร้าง API แบบ Full CRUD
+- ต่อไปสู่ Search, Sorting และ Pagination
 
 ---
 
-## Roadmap ทั้งหมด
+## สิ่งที่ต้องเตรียม
 
-| Phase | Workshop | Technology | สถานะ |
-|---|---:|---|---|
-| Phase 1 — C# Fundamentals | 01–09B | Console App, OOP, LINQ, JSON, Async, HttpClient | ✅ เรียนแล้ว |
-| Phase 2A — Database | 10–12 | Console App, SQL Server, ADO.NET, EF Core | 🚧 กำลังเรียน Workshop 10 |
-| Phase 2B — Web API | 13–18 | Minimal API, Controller, DTO, CRUD | ⏳ ลำดับถัดไป |
-| Phase 3A — Production Backend | 19–25 | Authentication, JWT, Logging, Testing | ⏳ วางแผนไว้ |
-| Phase 3B — ASP.NET Core MVC | 26–27 | Razor Views, Bootstrap, Fetch API | ⏳ วางแผนไว้ |
-| Phase 3C — Deployment | 28–30 | IIS, Configuration, Final Review | ⏳ วางแผนไว้ |
+- .NET 10 SDK
+- SQL Server หรือ SQL Server Express
+- SQL Server Management Studio (SSMS) หรือ Database client ที่ถนัด
+- Editor เช่น Visual Studio, Visual Studio Code หรือ Rider
+- พื้นฐานจาก Phase 1 โดยเฉพาะ Class, Interface, LINQ, Nullable และ Async/Await
+
+ตรวจสอบ .NET SDK:
+
+```powershell
+dotnet --version
+```
+
+แต่ละ Workshop อาจมี package และ Database setup ต่างกัน ควรอ่านหัวข้อ “สิ่งที่ต้องมี” ใน README ของ Workshop นั้นก่อนเริ่ม
+
+---
+
+## Workshop ทั้งหมด
+
+| Workshop | หัวข้อ | สิ่งที่สร้าง | สถานะ |
+|---:|---|---|---|
+| [10](./workshop10_sql_server/README.md) | ADO.NET + SQL Server | Console App ที่ Query และ Mapping ข้อมูลด้วยตนเอง | ✅ มีเนื้อหา |
+| [11](./workshop11_ef_core/README.md) | Entity Framework Core | Console App ที่ใช้ `DbContext`, LINQ และ Change Tracking | ✅ มีเนื้อหา |
+| [12](./workshop12_migrations/README.md) | Migrations & Database First | จัดการ Schema ทั้ง Code First และ Reverse Engineering | ✅ มีเนื้อหา |
+| [13](./workshop13_minimalapi/README.md) | ASP.NET Core Minimal API | HTTP GET API เชื่อม EF Core | ✅ มีเนื้อหา |
+| [14](./workshop14_controller_api/README.md) | Controller API | Controller, Routing, Model Binding และ `ActionResult<T>` | ✅ มีเนื้อหา |
+| [15](./workshop15_dto_validation/README.md) | DTO + Validation | Request/Response DTO, POST และ Validation | ✅ มีเนื้อหา |
+| [16](./workshop16_service_repository_layer/README.md) | Service + Repository | Layered Architecture และ Service Lifetime | ✅ มีเนื้อหา |
+| [17](./workshop17_full_crud/README.md) | Full CRUD | GET, POST, PUT, DELETE และ Result Object | ⚠️ มี source fix 1 จุด |
+| 18 | Search, Sorting & Pagination | Query Parameters, `Where`, `OrderBy`, `Skip`, `Take` | ⏳ ลำดับถัดไป |
 
 ---
 
 ## Phase 2A — Database
 
-Workshop 10–12 ยังใช้ Console App เพื่อให้เราเรียนรู้เรื่อง Database โดยไม่ต้องรับภาระของ HTTP และ Web Framework พร้อมกัน
+Workshop 10–12 ใช้ Console App เพื่อโฟกัสเฉพาะเส้นทาง `C# ↔ Database` ก่อนเพิ่มเรื่อง HTTP และ Web Framework
 
 ### Workshop 10 — ADO.NET + SQL Server
 
-เรียนรู้สิ่งที่เกิดขึ้นเบื้องหลังเมื่อ C# ติดต่อ Database:
+เรียนรู้สิ่งที่เกิดขึ้นระดับพื้นฐานเมื่อ C# ติดต่อ Database:
 
-```text
-C# Console App
-      ↓
-SqlConnection
-      ↓
-SqlCommand
-      ↓
-SQL Server
-      ↓
-SqlDataReader
-      ↓
-Manual Mapping
-      ↓
-List<Employee>
+```mermaid
+flowchart LR
+    App[C# Console App]
+    Connection[SqlConnection]
+    Command[SqlCommand]
+    Database[(SQL Server)]
+    Reader[SqlDataReader]
+    Mapping[Manual Mapping]
+    Employees[List of Employee]
+
+    App --> Connection --> Command --> Database
+    Database --> Reader --> Mapping --> Employees
 ```
 
-ตัวอย่าง:
+หัวข้อหลัก:
 
-```csharp
-List<Employee> employees =
-    await dataAccess.GetAllAsync();
-```
+- Connection String
+- เปิดและปิด Database Connection
+- Parameterized Query
+- อ่าน Row ด้วย `SqlDataReader`
+- Mapping Row เป็น C# Object
+- SQL `NULL` กับ Nullable Type
+- Async Database I/O
 
-เริ่ม Workshop ได้ที่ [Workshop 10: SQL Server](./workshop10_sql_server/README.md)
+[เริ่ม Workshop 10](./workshop10_sql_server/README.md)
 
 ### Workshop 11 — Entity Framework Core
 
-นำสิ่งที่ทำด้วย ADO.NET มาเปรียบเทียบกับ EF Core:
+เปรียบเทียบ Manual Data Access กับ ORM:
 
 ```csharp
 List<Employee> employees =
     await dbContext.Employees.ToListAsync();
 ```
 
-EF Core จะช่วยลดงานหลายส่วน เช่น:
+หัวข้อหลัก:
 
-- จัดการ Connection
-- สร้าง SQL Query
-- Execute Query
-- Mapping Row เป็น Object
-- ติดตามการเปลี่ยนแปลงของ Entity
+- `DbContext` และ `DbSet<T>`
+- LINQ to SQL และ `IQueryable<T>`
+- Deferred Execution
+- `FirstOrDefaultAsync`, `AnyAsync`, `CountAsync` และ `FindAsync`
+- Change Tracking และ Entity State
+- Create, Read, Update และ Delete ผ่าน EF Core
 
-### Workshop 12 — Migrations และ CRUD
+[เริ่ม Workshop 11](./workshop11_ef_core/README.md)
 
-เรียนรู้การจัดการโครงสร้าง Database จาก Code:
+### Workshop 12 — Migrations & Database First
 
-```text
-Entity Model
-     ↓
-Migration
-     ↓
-SQL Server Schema
+เรียนรู้สองแนวทางจัดการความสัมพันธ์ระหว่าง C# Model และ Database Schema:
+
+| แนวทาง | Source of Truth | ทิศทาง |
+|---|---|---|
+| Migrations / Code First | C# Model | C# → Database |
+| Database First | SQL Server | Database → C# |
+
+```mermaid
+flowchart LR
+    Model[C# Entity Model] -->|Migration| Schema[(Database Schema)]
+    Existing[(Existing Database)] -->|Scaffold / Reverse Engineer| Generated[DbContext + Entity]
 ```
 
-จากนั้นฝึก Create, Read, Update และ Delete ผ่าน EF Core ให้ครบวงจร
+[เริ่ม Workshop 12](./workshop12_migrations/README.md)
 
 ---
 
 ## Phase 2B — ASP.NET Core Web API
 
-เมื่อพื้นฐาน Database พร้อมแล้ว เราจะนำ Logic เดิมไปเปิดให้ Client เรียกผ่าน HTTP
+Workshop 13 เป็นต้นไปนำ Data Access มาเปิดให้ Client เรียกผ่าน HTTP และค่อย ๆ เพิ่มโครงสร้างที่เหมาะกับ Backend ขนาดใหญ่ขึ้น
 
 ### Workshop 13 — Minimal API
+
+เปลี่ยนจาก Console App ที่ทำงานแล้วจบ เป็น Web Server ที่รอ Request:
 
 ```csharp
 app.MapGet("/api/employees", async (AppDbContext db) =>
@@ -131,158 +216,293 @@ app.MapGet("/api/employees", async (AppDbContext db) =>
 });
 ```
 
-Flow จะเปลี่ยนเป็น:
+เรียนรู้ `WebApplicationBuilder`, Dependency Injection, Endpoint, Route, HTTP Method และ JSON Response
 
-```text
-Client
-  ↓ HTTP GET
-Minimal API
-  ↓
-EF Core
-  ↓
-SQL Server
-  ↓
-JSON Response
-```
+[เริ่ม Workshop 13](./workshop13_minimalapi/README.md)
 
 ### Workshop 14 — Controller API
 
-```csharp
-[HttpGet]
-public async Task<IActionResult> GetEmployees()
-{
-    List<Employee> employees =
-        await _context.Employees.ToListAsync();
+ย้าย Endpoint ออกจาก `Program.cs` ไปไว้ใน Controller:
 
-    return Ok(employees);
+```csharp
+[ApiController]
+[Route("api/[controller]")]
+public class EmployeesController : ControllerBase
+{
+    [HttpGet]
+    public async Task<ActionResult<List<Employee>>> GetAll()
+    {
+        return Ok(await _db.Employees.ToListAsync());
+    }
 }
 ```
 
-### Workshop 15–18 — DTO และ CRUD
+เรียนรู้ Attribute Routing, Model Binding, Constructor Injection, HTTP Status Code และ `ActionResult<T>`
 
-ขยาย API ให้รองรับ:
+[เริ่ม Workshop 14](./workshop14_controller_api/README.md)
+
+### Workshop 15 — DTO + Validation
+
+สร้างขอบเขตระหว่าง Database Model กับ API Contract:
+
+```text
+JSON Request
+    ↓ Model Binding
+CreateEmployeeRequest
+    ↓ Validation
+Employee Entity
+    ↓ EF Core
+SQL Server
+    ↓ Mapping
+EmployeeResponse
+    ↓
+JSON Response
+```
+
+เรียนรู้:
 
 - Request และ Response DTO
-- Validation
-- `GET`, `POST`, `PUT` และ `DELETE`
-- Status Code ที่เหมาะสม
-- Service Layer และการแยก Responsibility
+- `[Required]` และ `[StringLength]`
+- Automatic `400 Bad Request` ด้วย `[ApiController]`
+- Duplicate validation
+- `201 Created` และ `CreatedAtAction`
+
+[เริ่ม Workshop 15](./workshop15_dto_validation/README.md)
+
+### Workshop 16 — Service + Repository Layer
+
+แยก HTTP, Business Logic และ Data Access ออกจากกัน:
+
+```text
+Controller → Service → Repository → AppDbContext → SQL Server
+```
+
+เรียนรู้:
+
+- Layer Responsibility
+- Interface และ Dependency Inversion
+- Constructor Injection
+- `Transient`, `Scoped` และ `Singleton`
+- เหตุผลที่ Service, Repository และ `DbContext` ใช้ Scoped
+- Trade-off ของ Custom Repository
+
+[เริ่ม Workshop 16](./workshop16_service_repository_layer/README.md)
+
+### Workshop 17 — Full CRUD
+
+เพิ่ม `PUT` และ `DELETE` ให้ครบ CRUD:
+
+```http
+GET    /api/employees
+GET    /api/employees/{id}
+POST   /api/employees
+PUT    /api/employees/{id}
+DELETE /api/employees/{id}
+```
+
+เรียนรู้:
+
+- PUT เทียบกับ PATCH
+- Update DTO และ Nullable value type
+- Duplicate check ด้วย `excludeId`
+- Result Object สำหรับหลาย failure cases
+- EF Core Change Tracking
+- Entity State: `Unchanged`, `Modified`, `Deleted`
+- Mapping Application Result เป็น HTTP Response
+
+[เริ่ม Workshop 17](./workshop17_full_crud/README.md)
 
 ---
 
-## ทำไมยังใช้ Console App ใน Workshop 10–12
+<a id="architecture-evolution"></a>
 
-การแยกเรียน Database ก่อน Web Framework ช่วยให้เห็นว่าแต่ละปัญหาเกิดจากส่วนใด
+## Architecture ที่ค่อย ๆ พัฒนา
 
-ถ้าเริ่ม Database และ Web API พร้อมกัน เราต้องรับมือหลายเรื่องในเวลาเดียวกัน:
+แต่ละ Workshop ไม่ได้ทิ้งของเดิม แต่เพิ่ม abstraction เพื่อแก้ปัญหาที่เริ่มซับซ้อนขึ้น
 
-```text
-Routing
-Model Binding
-HTTP Status Code
-Dependency Injection
-Database Connection
-SQL Query
-Entity Mapping
+```mermaid
+flowchart TB
+    A[Workshop 10<br/>Console → ADO.NET → SQL]
+    B[Workshop 11–12<br/>Console → EF Core → SQL]
+    C[Workshop 13<br/>Minimal API → EF Core → SQL]
+    D[Workshop 14–15<br/>Controller → DTO → EF Core → SQL]
+    E[Workshop 16–17<br/>Controller → Service → Repository → EF Core → SQL]
+
+    A -->|ลด Manual Mapping| B
+    B -->|เพิ่ม HTTP Layer| C
+    C -->|จัดโครงสร้าง Endpoint| D
+    D -->|แยก Responsibility| E
 ```
 
-แต่เมื่อเริ่มจาก Console App เราจะโฟกัสได้เฉพาะ:
+### Architecture ปัจจุบัน
 
-```text
-C# ↔ Database
+```mermaid
+flowchart LR
+    Client[Client]
+    Controller[EmployeesController]
+    RequestDTO[Request DTO]
+    Service[IEmployeeService<br/>EmployeeService]
+    Repository[IEmployeeRepository<br/>EmployeeRepository]
+    Context[AppDbContext]
+    Database[(SQL Server)]
+    ResponseDTO[EmployeeResponse]
+
+    Client -->|HTTP + JSON| Controller
+    Controller --> RequestDTO --> Service
+    Service --> Repository --> Context --> Database
+    Database --> Context --> Repository --> Service
+    Service --> ResponseDTO --> Controller
+    Controller -->|HTTP Status + JSON| Client
+
+    classDef http fill:#dbeafe,stroke:#2563eb,color:#172554
+    classDef application fill:#dcfce7,stroke:#16a34a,color:#052e16
+    classDef data fill:#fef3c7,stroke:#d97706,color:#451a03
+    class Client,Controller,RequestDTO,ResponseDTO http
+    class Service application
+    class Repository,Context,Database data
 ```
 
-พอถึง Workshop 13 เราจึงเพิ่มเฉพาะชั้น HTTP เข้าไป โดยไม่ต้องเรียน Database ใหม่ทั้งหมด
+### Responsibility ของแต่ละ Layer
+
+| Layer | รับผิดชอบ | ตัวอย่าง |
+|---|---|---|
+| Controller | HTTP Request/Response | `Ok`, `NotFound`, `CreatedAtAction` |
+| Service | Use Case และ Business Logic | Duplicate check flow, Mapping, Result status |
+| Repository | Data Access | `AnyAsync`, `FindAsync`, `Add`, `Remove` |
+| DbContext | Unit of Work และ Change Tracking | `DbSet`, `SaveChangesAsync` |
+| Database | Persistence และ Data Integrity | Table, Constraint, Index |
 
 ---
 
-## ความรู้เดิมไม่ได้ถูกทิ้ง
-
-แต่ละ Workshop เป็นการเพิ่มความสามารถบนพื้นฐานเดิม:
-
-```text
-Phase 1
-Class + List + LINQ + Exception + Async
-                    ↓
-Workshop 10
-ADO.NET + SQL Server
-                    ↓
-Workshop 11–12
-EF Core + Migrations + CRUD
-                    ↓
-Workshop 13–18
-ASP.NET Core Web API
-                    ↓
-Workshop 19–30
-Production + MVC + Deployment
-```
-
-ตัวอย่างการต่อยอด:
+## ความรู้จาก Phase 1 ถูกนำมาใช้อย่างไร
 
 | ความรู้จาก Phase 1 | การใช้งานใน Phase 2 |
 |---|---|
-| Class | Entity และ DTO |
-| `List<T>` | รายการข้อมูลจาก Database |
+| Class / Object | Entity, DTO, Service และ Result Object |
+| Encapsulation | ซ่อนรายละเอียดของแต่ละ Layer |
 | Interface | Service และ Repository Contract |
-| Dependency Injection | Inject Service และ `DbContext` |
-| LINQ | Query ผ่าน EF Core |
-| Exception | จัดการ Database และ API Error |
-| Nullable | รองรับ SQL `NULL` |
+| Inheritance | `DbContext`, `ControllerBase` |
+| `List<T>` | รายการข้อมูลจาก Database และ API Response |
+| LINQ | Query, Filter, Sort และ Projection |
+| Nullable | SQL `NULL`, Optional field และ Validation |
+| Exception | Database, Configuration และ API errors |
 | `async` / `await` | Database และ HTTP I/O |
-
----
-
-## โครงสร้าง Repository ตาม Roadmap
+| Dependency Injection | Inject `DbContext`, Service และ Repository |
 
 ```text
-csharp-console-workshop/
-├── workshop01_.../
-├── ...
-├── workshop09b_.../
-│
-├── phase-02/
-│   ├── workshop10_sql_server/       ← Console + ADO.NET
-│   ├── workshop11_efcore/           ← Console + EF Core
-│   ├── workshop12_migrations/       ← Console + Migrations
-│   ├── workshop13_minimal_api/      ← ASP.NET Core Web API
-│   └── ...
-│
-└── phase-03/
-    ├── workshop19_authentication/
-    ├── ...
-    └── workshop30_final_review/
+Class + Interface + LINQ + Nullable + Async
+                    ↓
+             Database Access
+                    ↓
+               Web API
+                    ↓
+          Layered Architecture
 ```
-
-> ชื่อ Folder เป็นแนวทางการจัดระเบียบเบื้องต้น เมื่อเริ่มพัฒนา API แบบต่อเนื่อง เราอาจใช้ Project เดียวแล้วเพิ่มความสามารถในแต่ละ Workshop เพื่อให้ใกล้เคียงการทำงานจริง
 
 ---
 
-## Project หลัก: Employee Transport Management
+## โครงสร้าง Repository
 
-ทุกหัวข้อจะค่อย ๆ ถูกนำมาประกอบเป็นระบบเดียวกัน:
+โฟลเดอร์ที่มีอยู่จริงใน Phase 2:
+
+```text
+phase-02/
+├── README.md
+├── workshop10_sql_server/
+│   └── README.md
+├── workshop11_ef_core/
+│   └── README.md
+├── workshop12_migrations/
+│   └── README.md
+├── workshop13_minimalapi/
+│   └── README.md
+├── workshop14_controller_api/
+│   └── README.md
+├── workshop15_dto_validation/
+│   └── README.md
+├── workshop16_service_repository_layer/
+│   └── README.md
+└── workshop17_full_crud/
+    └── README.md
+```
+
+แต่ละ Workshop เป็น snapshot ของแนวคิด ณ จุดนั้น จึงสามารถเปรียบเทียบโครงสร้างก่อนและหลังเพิ่ม concept ใหม่ได้โดยตรง
+
+---
+
+## แนวทางการเรียน
+
+แนะนำให้เรียนตามลำดับ เพราะ Workshop หลังใช้ความรู้จาก Workshop ก่อนหน้า
+
+1. อ่านเป้าหมายและ Architecture ก่อนเริ่มเขียนโค้ด
+2. รันตัวอย่างเดิมให้ได้ก่อนแก้ไข
+3. เขียนโค้ดตาม Workshop ด้วยตัวเอง
+4. ทดลองทั้ง success case และ failure case
+5. Debug และสังเกตค่าที่เปลี่ยนระหว่าง Layer
+6. ตอบคำถามทบทวนท้าย Workshop โดยไม่ดูเฉลย
+7. เปรียบเทียบ source code กับ Workshop ก่อนหน้า
+
+### สิ่งที่ควรสังเกตระหว่างเรียน
+
+- SQL หรือ Database I/O เกิดขึ้นเมื่อใด?
+- ข้อมูลที่กำลังใช้เป็น Entity หรือ DTO?
+- Class นี้รับผิดชอบ HTTP, Business Logic หรือ Data Access?
+- Dependency ถูกสร้างด้วย `new` หรือ DI Container?
+- Service ใช้ lifetime ใด และเพราะเหตุใด?
+- Failure case ถูกสื่อสารข้าม Layer อย่างไร?
+
+---
+
+## Project หลัก
+
+ทุก Workshop ค่อย ๆ ประกอบเป็นพื้นฐานของระบบ **Employee Transport Management**
 
 ```text
 Employees
     ↓
-Database
+SQL Server
     ↓
-Business Logic
+EF Core
+    ↓
+Repository
+    ↓
+Business Service
     ↓
 Web API
     ↓
-Authentication
+Authentication / Authorization
     ↓
 MVC / Frontend
     ↓
-Deploy บน IIS
+Deployment
 ```
 
-เป้าหมายไม่ได้มีเพียงการจำ Syntax แต่คือการเข้าใจว่าแต่ละ Layer มีหน้าที่อะไร และเชื่อมต่อกันอย่างไร
+เป้าหมายไม่ใช่เพียงจำ Syntax แต่คือเข้าใจว่าแต่ละ Layer มีหน้าที่อะไร ข้อมูลไหลอย่างไร และควรรับมือกับ failure ที่จุดใด
 
 ---
 
 ## ขั้นตอนถัดไป
 
-ตอนนี้ให้เริ่มจาก [Workshop 10: C# เชื่อมต่อ SQL Server ด้วย ADO.NET](./workshop10_sql_server/README.md)
+หากยังไม่ได้เริ่ม Phase 2 ให้เริ่มจาก [Workshop 10 — ADO.NET + SQL Server](./workshop10_sql_server/README.md)
 
-หลังจบ Workshop 10 เราจะเปรียบเทียบ Manual Mapping กับ EF Core ใน Workshop 11 เพื่อให้เห็นชัดว่า Framework ช่วยลดงานส่วนใด และเหตุใดระบบจริงจึงนิยมใช้ `DbContext`, `DbSet`, LINQ และ `ToListAsync()`
+หากเรียนถึง Workshop 17 แล้ว ลำดับถัดไปคือ **Workshop 18 — Search, Sorting & Pagination** ซึ่งจะต่อยอด endpoint เป็นรูปแบบ:
+
+```http
+GET /api/employees?search=jirayu&sortBy=fullName&page=1&pageSize=10
+```
+
+แนวคิดสำคัญของ Workshop ถัดไป:
+
+```text
+IQueryable
+    ↓
+Filtering: Where
+    ↓
+Sorting: OrderBy
+    ↓
+Total Count
+    ↓
+Pagination: Skip + Take
+    ↓
+Paged Response
+```
