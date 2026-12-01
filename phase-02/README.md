@@ -11,9 +11,6 @@
 | Workshop ถัดไป | **18 — Search, Sorting & Pagination** |
 | Technology | .NET 10, ASP.NET Core, EF Core 10, SQL Server |
 
-> [!IMPORTANT]
-> Workshop 17 มี source code หนึ่งบรรทัดที่ต้องแก้จาก `request.IsActive` เป็น `request.IsActive.Value` จึงจะ build ผ่าน รายละเอียดอยู่ใน [Workshop 17 — จุดที่ต้องแก้ใน Source Code](./workshop17_full_crud/README.md#จุดที่ต้องแก้ใน-source-code-ปัจจุบัน)
-
 ## สารบัญ
 
 - [ภาพรวมเส้นทางการเรียน](#ภาพรวมเส้นทางการเรียน)
@@ -123,7 +120,7 @@ dotnet --version
 | [14](./workshop14_controller_api/README.md) | Controller API | Controller, Routing, Model Binding และ `ActionResult<T>` | ✅ มีเนื้อหา |
 | [15](./workshop15_dto_validation/README.md) | DTO + Validation | Request/Response DTO, POST และ Validation | ✅ มีเนื้อหา |
 | [16](./workshop16_service_repository_layer/README.md) | Service + Repository | Layered Architecture และ Service Lifetime | ✅ มีเนื้อหา |
-| [17](./workshop17_full_crud/README.md) | Full CRUD | GET, POST, PUT, DELETE และ Result Object | ⚠️ มี source fix 1 จุด |
+| [17](./workshop17_full_crud/README.md) | Full CRUD | GET, POST, PUT, DELETE และ Result Object | ✅ มีเนื้อหาและ build ผ่าน |
 | 18 | Search, Sorting & Pagination | Query Parameters, `Where`, `OrderBy`, `Skip`, `Take` | ⏳ ลำดับถัดไป |
 
 ---
@@ -303,7 +300,7 @@ DELETE /api/employees/{id}
 เรียนรู้:
 
 - PUT เทียบกับ PATCH
-- Update DTO และ Nullable value type
+- Update DTO และพฤติกรรมค่าเริ่มต้นของ `bool`
 - Duplicate check ด้วย `excludeId`
 - Result Object สำหรับหลาย failure cases
 - EF Core Change Tracking
