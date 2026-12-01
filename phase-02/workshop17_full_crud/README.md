@@ -17,7 +17,6 @@
 - [Controller และ HTTP Response](#controller-และ-http-response)
 - [Scoped DbContext สำคัญอย่างไร](#scoped-dbcontext-สำคัญอย่างไร)
 - [ทดลองเรียก API](#ทดลองเรียก-api)
-- [จุดที่ต้องแก้ใน Source Code ปัจจุบัน](#จุดที่ต้องแก้ใน-source-code-ปัจจุบัน)
 - [สรุปและแบบฝึกหัด](#สรุปและแบบฝึกหัด)
 
 ---
@@ -194,7 +193,7 @@ public class UpdateEmployeeRequest
     public string? Department { get; set; }
 
     [Required]
-    public bool? IsActive { get; set; }
+    public bool IsActive { get; set; }
 }
 ```
 
@@ -206,22 +205,25 @@ PUT /api/employees/5
                    id
 ```
 
-### ทำไม `IsActive` เป็น `bool?`
+### พฤติกรรมของ `bool IsActive`
 
-ถ้าใช้ `bool` แล้ว Client ไม่ส่ง `isActive` ค่า default จะเป็น `false` ทำให้ Validation แยกไม่ได้ระหว่าง:
+โค้ดปัจจุบันใช้ `bool` ซึ่งรับได้สองค่า คือ `true` และ `false` จึงสามารถ assign จาก DTO ไปยัง Entity ได้โดยตรง:
 
-- Client ส่ง `false` โดยตั้งใจ
-- Client ไม่ได้ส่ง field นี้เลย
+```csharp
+employee.IsActive = request.IsActive;
+```
 
-เมื่อใช้ `[Required] bool?`:
+สิ่งที่ต้องเข้าใจคือ `bool` เป็น Value Type และมีค่าเริ่มต้นเป็น `false` ถ้า Client ไม่ส่ง `isActive` ระบบจึงไม่สามารถแยกจากกรณีที่ Client ส่ง `false` โดยตั้งใจได้:
 
 | JSON | Model Value | Validation |
 |---|---:|---|
 | `"isActive": true` | `true` | ผ่าน |
 | `"isActive": false` | `false` | ผ่าน |
-| ไม่ส่ง `isActive` | `null` | ไม่ผ่าน → `400` |
+| ไม่ส่ง `isActive` | `false` ซึ่งเป็นค่าเริ่มต้น | ผ่าน |
 
-เนื่องจาก Controller มี `[ApiController]` invalid model จะได้รับ `400 Bad Request` อัตโนมัติก่อนเข้า Action
+ดังนั้น `[Required]` บน `bool` ไม่สามารถบังคับให้ Client ส่ง property นี้ได้ เพราะค่าจะไม่มีวันเป็น `null` สำหรับ Workshop นี้เรากำหนด contract ของ `PUT` ว่า Client ควรส่ง `isActive` มาด้วยทุกครั้ง
+
+> ถ้าต้องการให้ Validation ตรวจจับกรณีที่ไม่ส่ง field จริง ๆ สามารถออกแบบ DTO เป็น `[Required] bool?` แล้วตรวจค่า `null` ก่อนนำไป assign ให้ Entity ได้ แต่จะต้องจัดการ Nullable อย่างชัดเจนใน Service
 
 ---
 
@@ -410,7 +412,7 @@ public async Task<UpdateEmployeeResult> UpdateAsync(
     employee.EmployeeCode = request.EmployeeCode;
     employee.FullName = request.FullName;
     employee.Department = request.Department;
-    employee.IsActive = request.IsActive.Value;
+    employee.IsActive = request.IsActive;
 
     await _employeeRepository.SaveChangesAsync();
 
@@ -720,7 +722,7 @@ Content-Type: application/json
 - ข้อมูลถูกต้อง → `200 OK`
 - Id ไม่มี → `404 Not Found`
 - EmployeeCode ซ้ำกับคนอื่น → `400 Validation Problem`
-- ไม่ส่ง `isActive` → `400 Bad Request`
+- ไม่ส่ง `isActive` → ค่า default เป็น `false` จึงควรส่ง field นี้ให้ครบตาม contract ของ `PUT`
 
 ### 4. Delete
 
@@ -732,34 +734,6 @@ DELETE /api/employees/1
 
 - พบและลบสำเร็จ → `204 No Content`
 - ไม่พบ Id → `404 Not Found`
-
----
-
-## จุดที่ต้องแก้ใน Source Code ปัจจุบัน
-
-เมื่อตรวจด้วย `dotnet build --no-restore` พบ error:
-
-```text
-CS0266: Cannot implicitly convert type 'bool?' to 'bool'
-```
-
-สาเหตุคือ `UpdateEmployeeRequest.IsActive` เป็น `bool?` แต่ `Employee.IsActive` เป็น `bool`
-
-ใน `Services/EmployeeService.cs` ให้เปลี่ยน:
-
-```csharp
-employee.IsActive = request.IsActive;
-```
-
-เป็น:
-
-```csharp
-employee.IsActive = request.IsActive.Value;
-```
-
-เมื่อ Request เข้าผ่าน `[ApiController]`, `[Required]` จะป้องกัน `null` ก่อนเรียก Action อย่างไรก็ตาม ถ้า Service ถูกเรียกโดยตรงจากที่อื่น ควร validate หรือ guard input ที่ขอบเขตนั้นด้วย
-
-> README นี้อธิบายโค้ดที่ถูกต้องแล้ว แต่ยังไม่ได้แก้ source code เพราะขอบเขตงานครั้งนี้คือไฟล์ README เท่านั้น
 
 ---
 
@@ -802,7 +776,7 @@ SQL DELETE
 - [ ] Tracked Entity ถูกแก้โดยไม่เรียก `Update()` ซ้ำ
 - [ ] `Remove()` เปลี่ยน State แต่ยังไม่ยิง SQL ทันที
 - [ ] `SaveChangesAsync()` เป็นจุดที่เกิด Database I/O
-- [ ] `IsActive` แยก “false” ออกจาก “ไม่ได้ส่ง” ได้
+- [ ] เข้าใจว่า `bool` ที่ไม่ได้ส่งมาจะมีค่า default เป็น `false`
 
 ### คำถามทบทวน
 
@@ -812,7 +786,7 @@ SQL DELETE
 4. `UpdateEmployeeResult` ดีกว่าการใช้ `null` เพียงอย่างเดียวอย่างไร?
 5. ทำไม Service ไม่ควรคืน `NotFound()` หรือ `BadRequest()`?
 6. `PUT` และ `PATCH` ต่างกันอย่างไร?
-7. ทำไม `IsActive` ใน Update DTO จึงเป็น `bool?`?
+7. ถ้า Client ไม่ส่ง `isActive` ให้ DTO ที่เป็น `bool` จะเกิดอะไรขึ้น?
 8. Scoped `AppDbContext` ช่วย Change Tracking ใน Update flow อย่างไร?
 
 ---
