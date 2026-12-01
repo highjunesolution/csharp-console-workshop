@@ -18,5 +18,5 @@ public class UpdateEmployeeRequest
     public string? Department {get; set;}
 
     [Required]
-    public bool? IsActive {get; set;}
+    public bool IsActive {get; set;}
 }
