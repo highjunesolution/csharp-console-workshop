@@ -1,0 +1,54 @@
+@workshop18_search_sort_pagination_HostAddress = http://localhost:5094
+
+GET {{workshop18_search_sort_pagination_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+GET {{workshop18_search_sort_pagination_HostAddress}}/api/employees
+
+
+###
+GET {{workshop18_search_sort_pagination_HostAddress}}/api/employees/6
+
+###
+POST {{workshop18_search_sort_pagination_HostAddress}}/api/employees
+Content-Type: application/json
+
+{
+    "employeeCode": "236002",
+    "fullName": "JirayuS",
+    "department": "MIS"
+}
+
+###
+DELETE {{workshop18_search_sort_pagination_HostAddress}}/api/employees/6
+
+###
+PUT {{workshop18_search_sort_pagination_HostAddress}}/api/employees/8
+Content-Type: application/json
+
+{
+    "employeeCode": "236001",
+    "fullName": "Jirayu Suriwan",
+    "isActive": true
+}
+
+
+###
+GET  {{workshop18_search_sort_pagination_HostAddress}}/api/employees
+
+###
+GET {{workshop18_search_sort_pagination_HostAddress}}/api/employees?page=2
+
+###
+GET {{workshop18_search_sort_pagination_HostAddress}}/api/employees?page=2&pageSize=5
+
+###
+GET {{workshop18_search_sort_pagination_HostAddress}}/api/employees?search=Jirayu
+
+
+###
+GET {{workshop18_search_sort_pagination_HostAddress}}/api/employees?sortBy=fullName&sortDir=asc
+
+###
+GET {{workshop18_search_sort_pagination_HostAddress}}/api/employees?search=MIS&sortBy=employeeCode&sortDir=asc&page=2&pageSize=10
