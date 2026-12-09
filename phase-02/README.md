@@ -1,14 +1,15 @@
 # Phase 2 — Database & ASP.NET Core Web API
 
-> นำพื้นฐาน C# จาก Phase 1 มาสร้าง Backend ที่เชื่อมต่อ SQL Server ตั้งแต่ ADO.NET และ EF Core ไปจนถึง Controller API, DTO, Service, Repository และ Full CRUD
+> นำพื้นฐาน C# จาก Phase 1 มาสร้าง Backend ที่เชื่อมต่อ SQL Server ตั้งแต่ ADO.NET และ EF Core ไปจนถึง Controller API, DTO, Service, Repository, Full CRUD, Search, Sorting และ Pagination
 
 ## สถานะปัจจุบัน
 
 | รายการ | สถานะ |
 |---|---|
-| Workshop ที่มีใน Repository | **10–17** |
-| Workshop ล่าสุด | **17 — Full CRUD** |
-| Workshop ถัดไป | **18 — Search, Sorting & Pagination** |
+| Workshop ที่มีใน Repository | **10–18** |
+| Workshop ล่าสุด | **18 — Search, Sorting & Pagination** |
+| สถานะ Phase 2 | **✅ เนื้อหาครบ Workshop 10–18** |
+| Workshop 18 Build | **✅ 0 Warning(s), 0 Error(s)** |
 | Technology | .NET 10, ASP.NET Core, EF Core 10, SQL Server |
 
 ## สารบัญ
@@ -47,12 +48,10 @@ flowchart LR
     W17[17<br/>Full CRUD]
     W18[18<br/>Search, Sort, Pagination]
 
-    P1 --> W10 --> W11 --> W12 --> W13 --> W14 --> W15 --> W16 --> W17 -. ถัดไป .-> W18
+    P1 --> W10 --> W11 --> W12 --> W13 --> W14 --> W15 --> W16 --> W17 --> W18
 
     classDef complete fill:#dcfce7,stroke:#16a34a,color:#052e16
-    classDef next fill:#fef3c7,stroke:#d97706,color:#451a03
-    class P1,W10,W11,W12,W13,W14,W15,W16,W17 complete
-    class W18 next
+    class P1,W10,W11,W12,W13,W14,W15,W16,W17,W18 complete
 ```
 
 ```text
@@ -121,7 +120,7 @@ dotnet --version
 | [15](./workshop15_dto_validation/README.md) | DTO + Validation | Request/Response DTO, POST และ Validation | ✅ มีเนื้อหา |
 | [16](./workshop16_service_repository_layer/README.md) | Service + Repository | Layered Architecture และ Service Lifetime | ✅ มีเนื้อหา |
 | [17](./workshop17_full_crud/README.md) | Full CRUD | GET, POST, PUT, DELETE และ Result Object | ✅ มีเนื้อหาและ build ผ่าน |
-| 18 | Search, Sorting & Pagination | Query Parameters, `Where`, `OrderBy`, `Skip`, `Take` | ⏳ ลำดับถัดไป |
+| [18](./workshop18_search_sort_pagination/README.md) | Search, Sorting & Pagination | Query Parameters, `IQueryable`, `Where`, `OrderBy`, `Skip`, `Take` | ✅ มีเนื้อหาและ build ผ่าน |
 
 ---
 
@@ -309,6 +308,27 @@ DELETE /api/employees/{id}
 
 [เริ่ม Workshop 17](./workshop17_full_crud/README.md)
 
+### Workshop 18 — Search, Sorting & Pagination
+
+เปลี่ยน List Endpoint ให้รองรับ Query String สำหรับหน้า Data Table:
+
+```http
+GET /api/employees?search=mis&sortBy=fullName&sortDir=desc&page=2&pageSize=10
+```
+
+เรียนรู้:
+
+- Query String และ `[FromQuery]` Model Binding
+- Query Request Validation และการจำกัด `pageSize`
+- `PagedResult<T>` และ Pagination metadata
+- `IQueryable<T>` และ Deferred Execution
+- ลำดับ Filter → Count → Sort → Skip → Take
+- Stable Ordering ด้วย `ThenBy(e => e.Id)`
+- Read-only Query ด้วย `AsNoTracking()`
+- Offset Pagination และข้อแตกต่างจาก Keyset Pagination
+
+[เริ่ม Workshop 18](./workshop18_search_sort_pagination/README.md)
+
 ---
 
 <a id="architecture-evolution"></a>
@@ -324,11 +344,13 @@ flowchart TB
     C[Workshop 13<br/>Minimal API → EF Core → SQL]
     D[Workshop 14–15<br/>Controller → DTO → EF Core → SQL]
     E[Workshop 16–17<br/>Controller → Service → Repository → EF Core → SQL]
+    F[Workshop 18<br/>Query Options → IQueryable → Paged Result]
 
     A -->|ลด Manual Mapping| B
     B -->|เพิ่ม HTTP Layer| C
     C -->|จัดโครงสร้าง Endpoint| D
     D -->|แยก Responsibility| E
+    E -->|เพิ่ม Query Composition| F
 ```
 
 ### Architecture ปัจจุบัน
@@ -337,12 +359,12 @@ flowchart TB
 flowchart LR
     Client[Client]
     Controller[EmployeesController]
-    RequestDTO[Request DTO]
+    RequestDTO[Request DTO / Query Request]
     Service[IEmployeeService<br/>EmployeeService]
     Repository[IEmployeeRepository<br/>EmployeeRepository]
     Context[AppDbContext]
     Database[(SQL Server)]
-    ResponseDTO[EmployeeResponse]
+    ResponseDTO[EmployeeResponse / PagedResult]
 
     Client -->|HTTP + JSON| Controller
     Controller --> RequestDTO --> Service
@@ -419,7 +441,9 @@ phase-02/
 │   └── README.md
 ├── workshop16_service_repository_layer/
 │   └── README.md
-└── workshop17_full_crud/
+├── workshop17_full_crud/
+│   └── README.md
+└── workshop18_search_sort_pagination/
     └── README.md
 ```
 
@@ -482,13 +506,13 @@ Deployment
 
 หากยังไม่ได้เริ่ม Phase 2 ให้เริ่มจาก [Workshop 10 — ADO.NET + SQL Server](./workshop10_sql_server/README.md)
 
-หากเรียนถึง Workshop 17 แล้ว ลำดับถัดไปคือ **Workshop 18 — Search, Sorting & Pagination** ซึ่งจะต่อยอด endpoint เป็นรูปแบบ:
+หากเรียนถึง Workshop 17 แล้ว ให้ต่อด้วย [Workshop 18 — Search, Sorting & Pagination](./workshop18_search_sort_pagination/README.md) ซึ่งต่อยอด Endpoint เป็นรูปแบบ:
 
 ```http
 GET /api/employees?search=jirayu&sortBy=fullName&page=1&pageSize=10
 ```
 
-แนวคิดสำคัญของ Workshop ถัดไป:
+แนวคิดสำคัญของ Workshop 18:
 
 ```text
 IQueryable
@@ -503,3 +527,12 @@ Pagination: Skip + Take
     ↓
 Paged Response
 ```
+
+เมื่อเรียน Workshop 18 จบแล้ว ถือว่าครบเนื้อหา Phase 2 จากนั้นสามารถต่อยอด Phase 3 ด้วยหัวข้อ:
+
+- Authentication และ Authorization
+- JWT หรือ Cookie Authentication
+- Global Exception Handling
+- Logging และ Observability
+- Automated Testing
+- Production Configuration และ Deployment
