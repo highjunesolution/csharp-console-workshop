@@ -37,7 +37,7 @@ public class EmployeeService : IEmployeeService
 
         _employeeRepository.Add(employee);
 
-        await _employeeRepository.SaveChangeAsync();
+        await _employeeRepository.SaveChangesAsync();
 
         return new EmployeeResponse
         {
@@ -59,7 +59,7 @@ public class EmployeeService : IEmployeeService
 
         _employeeRepository.Remove(employee);
 
-        await _employeeRepository.SaveChangeAsync();
+        await _employeeRepository.SaveChangesAsync();
         return true;
     }
 
@@ -81,7 +81,7 @@ public class EmployeeService : IEmployeeService
 
     public async Task<List<EmployeeResponse>> GetEmployeesAsync()
     {
-        var employees = await _employeeRepository.GetAllAysnc();
+        var employees = await _employeeRepository.GetAllAsync();
         List<EmployeeResponse> response = employees
             .Select(e => new EmployeeResponse
             {
@@ -153,7 +153,7 @@ public class EmployeeService : IEmployeeService
         employee.Department = request.Department;
         employee.IsActive = request.IsActive;
 
-        await _employeeRepository.SaveChangeAsync();
+        await _employeeRepository.SaveChangesAsync();
 
         return new UpdateEmployeeResult
         {
