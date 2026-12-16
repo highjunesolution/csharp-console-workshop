@@ -1,0 +1,85 @@
+@workshop19_authentication_fundamentals_HostAddress = http://localhost:5041
+
+GET {{workshop19_authentication_fundamentals_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+GET {{workshop19_authentication_fundamentals_HostAddress}}/api/employees
+
+###
+GET {{workshop19_authentication_fundamentals_HostAddress}}/api/employees/7
+
+###
+POST {{workshop19_authentication_fundamentals_HostAddress}}/api/employees
+Content-Type: application/json
+
+{
+    "employeeCode": "2360112",
+    "fullName": "Manuel Neuer"
+}
+
+###
+POST {{workshop19_authentication_fundamentals_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "236002",
+    "password": "password123456789"
+}
+
+###
+POST {{workshop19_authentication_fundamentals_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "236002",
+    "password": "password123456"
+}
+
+
+###
+POST {{workshop19_authentication_fundamentals_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "",
+    "password": ""
+}
+
+###
+POST {{workshop19_authentication_fundamentals_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "username123",
+    "password": "123456"
+}
+
+###
+POST {{workshop19_authentication_fundamentals_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "236002",
+    "password": "password123456789"
+}
+
+
+###
+POST {{workshop19_authentication_fundamentals_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "236002",
+    "password": "password"
+}
+
+###
+POST {{workshop19_authentication_fundamentals_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "236001",
+    "password": ""
+}
+
