@@ -11,11 +11,13 @@ public class AuthService : IAuthService
 {
     private readonly IAuthRepository _authRepository;
     private readonly IPasswordHasher<AppUser> _passwordHasher;
+    private readonly ITokenService _tokenService;
 
-    public AuthService(IAuthRepository authRepository, IPasswordHasher<AppUser> passwordHasher)
+    public AuthService(IAuthRepository authRepository, IPasswordHasher<AppUser> passwordHasher, ITokenService tokenService)
     {
         _authRepository = authRepository;
         _passwordHasher = passwordHasher;
+        _tokenService = tokenService;
     }
 
     public async Task<AuthResponse?> RegisterAsync(RegisterAuthRequest request)
@@ -44,7 +46,7 @@ public class AuthService : IAuthService
     public async Task<LoginAuthResult> LoginAsync(LoginRequest request)
     {
         var user = await _authRepository.GetByUsernameAsync(request.Username);
-        if(user is null)
+        if(user is null || !user.IsActive)
         {
             return new LoginAuthResult
             {
@@ -68,15 +70,18 @@ public class AuthService : IAuthService
 
             await _authRepository.SaveChangesAsync();
         }
+        
+        var accessToken = _tokenService.CreateAccessToken(user);
 
         return new LoginAuthResult
         {
             Status = LoginAuthStatus.Success,
-            User = new AuthResponse
+            User = new LoginResponse
             {
                 UserId = user.Id,
-                Message = "Login successfuly",
-                Username = user.Username
+                Username = user.Username,
+                AccessToken = accessToken,
+                Message = "Login successful"
             }
         };
     }

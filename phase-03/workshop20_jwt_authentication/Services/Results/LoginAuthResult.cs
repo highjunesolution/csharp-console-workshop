@@ -14,5 +14,5 @@ public class LoginAuthResult
 {
     public LoginAuthStatus Status { get; set; }
 
-    public AuthResponse? User { get; set; }
+    public LoginResponse? User { get; set; }
 }
