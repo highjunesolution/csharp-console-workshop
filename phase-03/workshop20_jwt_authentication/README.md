@@ -15,7 +15,7 @@
 | อ่าน `sub` และ `name` จาก Claims | ✅ มีแล้ว |
 | JWT Signing Key ใน User Secrets | ✅ ตรวจพบ Key โดยไม่แสดงค่า |
 | Build | ✅ สำเร็จ — `0 warnings / 0 errors` |
-| Package vulnerability warning | ✅ แก้แล้วด้วย `Microsoft.Bcl.Cryptography 10.0.16` |
+| Cryptography dependency | ✅ ใช้รุ่นที่แก้ไขแล้ว `Microsoft.Bcl.Cryptography 10.0.16` |
 | ป้องกัน Employee CRUD | ⏳ ยังไม่ทำใน Workshop นี้ |
 | Role และ Permission | ⏳ Workshop 21 |
 
@@ -27,7 +27,7 @@ Build succeeded.
 0 Error(s)
 ```
 
-ก่อนแก้ไข Package ต้นทางดึง `Microsoft.Bcl.Cryptography 10.0.2` เข้ามาแบบ Transitive dependency ปัจจุบัน Pin รุ่นที่แก้ช่องโหว่แล้วเป็น `10.0.16` และตรวจด้วย Build ว่า `NU1903` หายแล้ว ดูรายละเอียดในหัวข้อ [Package warning มาจากไหน](#19-package-warning-มาจากไหน)
+โปรเจกต์ Pin `Microsoft.Bcl.Cryptography 10.0.16` เพื่อให้ JWT และ SQL Client เลือกใช้ Dependency รุ่นที่แก้ไขแล้ว ดูเหตุผลในหัวข้อ [Cryptography dependency](#19-cryptography-dependency)
 
 ---
 
@@ -51,7 +51,7 @@ Build succeeded.
 16. [ขอบเขตและข้อจำกัด](#16-ขอบเขตและข้อจำกัดของ-workshop)
 17. [Security Checklist](#17-security-checklist)
 18. [คำถามทบทวน](#18-คำถามทบทวน)
-19. [Package warning มาจากไหน](#19-package-warning-มาจากไหน)
+19. [Cryptography dependency](#19-cryptography-dependency)
 
 ---
 
@@ -851,7 +851,7 @@ HS256 เหมาะกับ Workshop ขนาดเล็ก แต่ทุ
 - [x] จำกัด Algorithm เป็น HMAC-SHA256
 - [x] ใช้ HTTPS redirection
 - [x] ใช้ตัวแปร `{{accessToken}}` แทนการฝัง Token จริงในไฟล์ `.http`
-- [x] Pin `Microsoft.Bcl.Cryptography 10.0.16` และตรวจว่า `NU1903` หายแล้ว
+- [x] Pin `Microsoft.Bcl.Cryptography 10.0.16` ซึ่งเป็นรุ่นที่แก้ไขแล้ว
 - [ ] เพิ่ม Rate Limiting / Lockout หากเปิด Login สู่ภายนอก
 - [ ] วางแผน Refresh และ Revocation หากต้องการ Session อายุยาว
 - [ ] ใช้ OAuth/OIDC และ Identity Provider สำหรับ Production
@@ -889,41 +889,28 @@ Login
 
 ---
 
-## 19. Package warning มาจากไหน
+## 19. Cryptography dependency
 
-เดิม `Microsoft.Bcl.Cryptography` ไม่ได้อยู่ใน `.csproj` โดยตรง แต่ถูกดึงมาแบบ **Transitive dependency** ผ่านสองเส้นทาง:
+Source Code ของ Workshop ไม่ได้เรียก `Microsoft.Bcl.Cryptography` โดยตรง แต่ Package ด้าน JWT และ SQL Server อ้างถึง Library ด้าน Cryptography ผ่าน Dependency ของตนเอง:
 
-```text
-Microsoft.AspNetCore.Authentication.JwtBearer 10.0.14
-└─ Microsoft.IdentityModel.Protocols.OpenIdConnect 8.19.2
-   └─ Microsoft.IdentityModel.Tokens 8.19.2
-      └─ Microsoft.Bcl.Cryptography 10.0.2
-
-Microsoft.EntityFrameworkCore.SqlServer 10.0.15
-└─ Microsoft.Data.SqlClient 6.1.7
-   └─ Microsoft.IdentityModel.Tokens 8.19.2
-      └─ Microsoft.Bcl.Cryptography 10.0.2
+```mermaid
+flowchart TD
+    P[Workshop 20] --> J[JwtBearer]
+    P --> E[EF Core SQL Server]
+    J --> I[IdentityModel.Tokens]
+    E --> S[SqlClient]
+    S --> I
+    I --> B[Microsoft.Bcl.Cryptography]
+    P -. Pin patched version .-> B
 ```
 
-### ได้ใช้หรือไม่
-
-Source Code ของ Workshop ไม่ได้เรียก Package นี้โดยตรง แต่ Library ด้าน JWT และ SQL Client อ้างถึงเพื่อรองรับงาน Cryptography จึงถือว่าเป็น dependency ที่ถูกใช้งานทางอ้อม
-
-### ลบได้หรือไม่
-
-ไม่ควรลบหรือ Exclude ด้วยตนเอง เพราะ NuGet จะ Restore กลับมาตาม dependency graph และการบังคับตัดออกอาจทำให้ Library ด้านบนทำงานผิดพลาด
-
-### วิธีแก้คำเตือน
-
-เวอร์ชัน `10.0.2` อยู่ในช่วงที่ได้รับผลกระทบจากช่องโหว่ Denial of Service ส่วนรุ่นที่แก้แล้วสำหรับ .NET 10 คือ `10.0.16`
-
-โปรเจกต์นี้แก้แล้วโดยเพิ่ม Direct PackageReference เพื่อให้ NuGet เลือกรุ่นที่ปลอดภัยแทนรุ่นขั้นต่ำจาก Transitive dependency:
+โปรเจกต์จึงกำหนด Direct PackageReference เพื่อบังคับให้ NuGet เลือกรุ่นที่แก้ไขแล้วแทนรุ่นขั้นต่ำจาก Transitive dependency:
 
 ```xml
 <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
 ```
 
-คำสั่งที่ใช้ให้ผลลัพธ์เดียวกัน:
+คำสั่งที่ใช้เพิ่ม Package:
 
 ```powershell
 dotnet add package Microsoft.Bcl.Cryptography --version 10.0.16
@@ -931,20 +918,9 @@ dotnet restore
 dotnet build
 ```
 
-หลัง Restore และ Build ผลเป็น `0 warnings / 0 errors` จึงยืนยันได้ว่า `NU1903` จากรุ่น `10.0.2` หายแล้ว
+หลัง Restore และ Build ผลเป็น `0 warnings / 0 errors`
 
-อีกแนวทางคืออัปเดต Top-level packages เป็น Patch version ใหม่ แล้วตรวจ dependency graph อีกครั้ง:
-
-```powershell
-dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer --version 10.0.16
-dotnet add package Microsoft.EntityFrameworkCore.SqlServer --version 10.0.16
-
-dotnet restore
-dotnet list package --vulnerable --include-transitive
-dotnet build
-```
-
-ไม่ควรแก้ด้วยการซ่อน `NU1903` เพราะ Warning หายแต่ dependency ที่มีปัญหายังคงอยู่
+ไม่ควรลบหรือ Exclude Package นี้ด้วยตนเอง เพราะ NuGet อาจ Restore กลับมาตาม Dependency graph หรือทำให้ Library ด้านบนทำงานผิดพลาด
 
 ---
 
