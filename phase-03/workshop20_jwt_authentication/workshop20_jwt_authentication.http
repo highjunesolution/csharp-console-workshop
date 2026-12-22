@@ -1,4 +1,5 @@
 @workshop20_jwt_authentication_HostAddress = http://localhost:5238
+@accessToken = paste-token-from-login-response-here
 
 GET {{workshop20_jwt_authentication_HostAddress}}/weatherforecast/
 Accept: application/json
@@ -83,3 +84,6 @@ Content-Type: application/json
     "password": ""
 }
 
+###
+GET {{workshop20_jwt_authentication_HostAddress}}/api/auth/me
+Authorization: Bearer {{accessToken}}
