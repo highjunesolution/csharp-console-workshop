@@ -1,0 +1,35 @@
+@base_url = http://localhost:5102
+
+GET {{base_url}}/weatherforecast/
+Accept: application/json
+
+###
+GET {{base_url}}/api/employees
+
+###
+GET {{base_url}}/api/employees/2
+
+###
+GET {{base_url}}/api/employees/getpage?page=1
+
+###
+POST {{base_url}}/api/employees
+Content-Type: application/json
+
+{
+    "employeeCode": "236004",
+    "fullName": "Erling",
+    "department": "MIS"
+}
+
+###
+DELETE {{base_url}}/api/employees/4
+
+###
+PUT {{base_url}}/api/employees/5
+Content-Type: application/json
+
+{
+    "employeeCode": "236004",
+    "fullName": "Haaland"
+}
