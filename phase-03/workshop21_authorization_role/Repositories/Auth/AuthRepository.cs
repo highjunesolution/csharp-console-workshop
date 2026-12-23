@@ -17,12 +17,12 @@ public class AuthRepository : IAuthRepository
 
     public async Task<AppUser?> GetbyUsernameAsync(string username)
     {
-        return await _db.Users.FirstOrDefaultAsync(u=>u.Username == username);
+        return await _db.AppUsers.FirstOrDefaultAsync(u=>u.Username == username);
     }
 
     public void Add(AppUser user)
     {
-        _db.Users.Add(user);
+        _db.AppUsers.Add(user);
     }
 
     public async Task SaveChangesAsync()

@@ -1,0 +1,23 @@
+@base_url = http://localhost:5102
+@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3IiwibmFtZSI6ImhpZ2hqdW5lc29sdXRpb24iLCJqdGkiOiI3MjVhZGU1MS0xYjY4LTQ2M2UtYWNiNi1kZGM4NjRjMTY0YjAiLCJleHAiOjE3OTgwMTA5OTUsImlzcyI6IldvcmtzaG9wQXV0aCIsImF1ZCI6IldvcmtzaG9wQXBpIn0.DhV_PjQXrAuWgb-Z37bqdUU5nL69yis8RrVyPASm4pU
+###
+POST {{base_url}}/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "highjunesolution",
+    "password": "password123"
+}
+
+###
+POST {{base_url}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "highjunesolution",
+    "password": "password123"
+}
+
+###
+GET {{base_url}}/api/auth/me 
+Authorization: Bearer {{token}}

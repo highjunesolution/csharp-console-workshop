@@ -1,11 +1,15 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using workshop21_authorization_role.Data;
 using workshop21_authorization_role.Models;
+using workshop21_authorization_role.Options;
 using workshop21_authorization_role.Repositories;
 using workshop21_authorization_role.Repositories.Auth;
 using workshop21_authorization_role.Services;
 using workshop21_authorization_role.Services.Auth;
+using workshop21_authorization_role.Services.Jwt;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +18,21 @@ string defaultConnection =
     builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new ArgumentNullException("ConnectionString__DefaultConnection is required");
 
+JwtSettings jwtSettings =
+    builder.Configuration.GetRequiredSection("Jwt").Get<JwtSettings>()
+    ?? throw new InvalidOperationException("JWT Configuration is missing");
 
+var keyBytes = Convert.FromBase64String(jwtSettings.Key);
+
+if (
+    keyBytes.Length < 32
+    || string.IsNullOrWhiteSpace(jwtSettings.Issuer)
+    || string.IsNullOrWhiteSpace(jwtSettings.Audience)
+    || jwtSettings.ExpirationMinutes < 0
+)
+{
+    throw new InvalidOperationException("Invalid JWT Configuration");
+}
 
 builder.Services.AddControllers();
 
@@ -30,6 +48,37 @@ builder.Services.AddScoped<IEmployeeService, EmployeeService>();
 builder.Services.AddScoped<IPasswordHasher<AppUser>, PasswordHasher<AppUser>>();
 builder.Services.AddScoped<IAuthRepository, AuthRepository>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+
+builder.Services.AddSingleton(jwtSettings);
+builder.Services.AddScoped<ITokenService, JwtTokenService>();
+
+builder
+    .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtSettings.Issuer,
+
+            ValidateAudience = true,
+            ValidAudience = jwtSettings.Audience,
+
+            ValidateLifetime = true,
+
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(keyBytes),
+
+            ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha256 },
+            NameClaimType = "name",
+
+            ClockSkew = TimeSpan.Zero,
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
