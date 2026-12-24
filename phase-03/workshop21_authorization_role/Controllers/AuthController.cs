@@ -42,14 +42,18 @@ namespace workshop21_authorization_role.Controllers
 
             return Ok(result.User);
         }
-        
+
         [Authorize]
+        [HttpGet]
         public IActionResult Me()
         {
             var userId = User.FindFirst("sub")?.Value;
             var username = User.Identity?.Name;
 
-            return Ok(new { userId, username });
+            var role = User.FindFirst("role")?.Value;
+            var permissions = User.FindAll("permission").Select(c=>c.Value).ToArray();
+
+            return Ok(new { userId, username, role, permissions });
         }
     }
 }
