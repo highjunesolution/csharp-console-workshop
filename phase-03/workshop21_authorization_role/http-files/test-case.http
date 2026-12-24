@@ -1,0 +1,94 @@
+@base_url = http://localhost:5102
+
+###
+# @name emp001Login
+POST {{base_url}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "emp001",
+    "password": "Workshop21-Demo-Only"
+}
+
+###
+GET {{base_url}}/api/auth/me
+Authorization: Bearer {{emp001Login.response.body.$.accessToken}}
+
+###
+GET {{base_url}}/api/employees
+
+###
+GET {{base_url}}/api/employees
+Authorization: Bearer {{emp001Login.response.body.$.accessToken}}
+###
+POST {{base_url}}/api/employees
+Authorization: Bearer {{emp001Login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+    "employeeCode": "236002",
+    "fullName": "Jirayu Suriwan",
+    "department": "MIS"
+}
+
+###
+# @name hr001Login
+POST {{base_url}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "hr001",
+    "password": "Workshop21-Demo-Only"
+}
+
+###
+# @name createEmployee
+POST {{base_url}}/api/employees
+Authorization: Bearer {{hr001Login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+    "employeeCode": "236003",
+    "fullName": "Tony"
+}
+
+###
+# Employee → 403
+PUT {{base_url}}/api/employees/{{createEmployee.response.body.$.id}}
+Authorization: Bearer {{emp001Login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+    "employeeCode": "236003",
+    "fullName": "Tony",
+    "department": "Programmer"
+}
+
+###
+PUT {{base_url}}/api/employees/{{createEmployee.response.body.$.id}}
+Authorization: Bearer {{hr001Login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+    "employeeCode": "236003",
+    "fullName": "Tony",
+    "department": "Programmer"
+}
+
+###
+DELETE {{base_url}}/api/employees/{{createEmployee.response.body.$.id}}
+Authorization: Bearer {{hr001Login.response.body.$.accessToken}}
+
+###
+# @name admin01Login
+POST {{base_url}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "admin01",
+    "password": "Workshop21-Demo-Only"
+}
+
+###
+DELETE {{base_url}}/api/employees/{{createEmployee.response.body.$.id}}
+Authorization: Bearer {{admin01Login.response.body.$.accessToken}}

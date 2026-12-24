@@ -1,23 +1,51 @@
 @base_url = http://localhost:5102
-@token = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI3IiwibmFtZSI6ImhpZ2hqdW5lc29sdXRpb24iLCJqdGkiOiI3MjVhZGU1MS0xYjY4LTQ2M2UtYWNiNi1kZGM4NjRjMTY0YjAiLCJleHAiOjE3OTgwMTA5OTUsImlzcyI6IldvcmtzaG9wQXV0aCIsImF1ZCI6IldvcmtzaG9wQXBpIn0.DhV_PjQXrAuWgb-Z37bqdUU5nL69yis8RrVyPASm4pU
+
 ###
 POST {{base_url}}/api/auth/register
 Content-Type: application/json
 
 {
-    "username": "highjunesolution",
-    "password": "password123"
+    "username": "emp001",
+    "password": "Workshop21-Demo-Only"
 }
 
 ###
+POST {{base_url}}/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "hr001",
+    "password": "Workshop21-Demo-Only"
+}
+
+###
+POST {{base_url}}/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "admin01",
+    "password": "Workshop21-Demo-Only"
+}
+
+###
+POST {{base_url}}/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "admin01",
+    "password": "Workshop21-Demo-Only"
+}
+
+###
+# @name login
 POST {{base_url}}/api/auth/login
 Content-Type: application/json
 
 {
-    "username": "highjunesolution",
-    "password": "password123"
+    "username": "emp001",
+    "password": "Workshop21-Demo-Only"
 }
 
 ###
-GET {{base_url}}/api/auth/me 
-Authorization: Bearer {{token}}
+GET {{base_url}}/api/auth/me
+Authorization: Bearer {{login.response.body.$.accessToken}}

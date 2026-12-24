@@ -1,19 +1,24 @@
 @base_url = http://localhost:5102
+@TOKEN = paste-token-from-login-response-here
 
 GET {{base_url}}/weatherforecast/
 Accept: application/json
 
 ###
 GET {{base_url}}/api/employees
+Authorization: Bearer {{TOKEN}}
 
 ###
 GET {{base_url}}/api/employees/2
+Authorization: Bearer {{TOKEN}}
 
 ###
 GET {{base_url}}/api/employees/getpage?page=1
+Authorization: Bearer {{TOKEN}}
 
 ###
 POST {{base_url}}/api/employees
+Authorization: Bearer {{TOKEN}}
 Content-Type: application/json
 
 {
@@ -24,9 +29,11 @@ Content-Type: application/json
 
 ###
 DELETE {{base_url}}/api/employees/4
+Authorization: Bearer {{TOKEN}}
 
 ###
 PUT {{base_url}}/api/employees/5
+Authorization: Bearer {{TOKEN}}
 Content-Type: application/json
 
 {
