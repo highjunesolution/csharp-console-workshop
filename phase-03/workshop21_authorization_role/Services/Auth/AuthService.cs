@@ -1,5 +1,6 @@
 using System;
 using Microsoft.AspNetCore.Identity;
+using workshop21_authorization_role.Authorization;
 using workshop21_authorization_role.Dtos.Auth;
 using workshop21_authorization_role.Models;
 using workshop21_authorization_role.Repositories.Auth;
@@ -28,7 +29,8 @@ public class AuthService : IAuthService
 
         AppUser user = new()
         {
-            Username = request.Username
+            Username = request.Username,
+            Role = AppRoles.Employee
         };
 
         string passwordHash = _passwordHasher.HashPassword(user, request.Password);
@@ -47,7 +49,7 @@ public class AuthService : IAuthService
     public async Task<LoginAuthResult> LoginAsync(LoginAuthRequest request)
     {
         AppUser? user = await _authRepository.GetbyUsernameAsync(request.Username);
-        if(user is null) return new LoginAuthResult
+        if(user is null || !user.IsActive) return new LoginAuthResult
         {
             Status = LoginAuthStatus.Notfound
         };

@@ -1,4 +1,5 @@
 using System;
+using workshop21_authorization_role.Authorization;
 
 namespace workshop21_authorization_role.Models;
 
@@ -12,5 +13,7 @@ public class AppUser
 
     public bool IsActive { get; set; } = true;
 
-    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public string Role {get; set;} = AppRoles.Employee;
+
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
