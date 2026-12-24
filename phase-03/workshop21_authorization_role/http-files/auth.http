@@ -1,0 +1,51 @@
+@base_url = http://localhost:5102
+
+###
+POST {{base_url}}/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "emp001",
+    "password": "Workshop21-Demo-Only"
+}
+
+###
+POST {{base_url}}/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "hr001",
+    "password": "Workshop21-Demo-Only"
+}
+
+###
+POST {{base_url}}/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "admin01",
+    "password": "Workshop21-Demo-Only"
+}
+
+###
+POST {{base_url}}/api/auth/register
+Content-Type: application/json
+
+{
+    "username": "admin01",
+    "password": "Workshop21-Demo-Only"
+}
+
+###
+# @name login
+POST {{base_url}}/api/auth/login
+Content-Type: application/json
+
+{
+    "username": "emp001",
+    "password": "Workshop21-Demo-Only"
+}
+
+###
+GET {{base_url}}/api/auth/me
+Authorization: Bearer {{login.response.body.$.accessToken}}
