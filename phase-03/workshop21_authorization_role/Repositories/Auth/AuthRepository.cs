@@ -29,4 +29,10 @@ public class AuthRepository : IAuthRepository
     {
         await _db.SaveChangesAsync();
     }
+
+    public async Task<AppUser?> GetByIdAsync(int id)
+    {
+        AppUser? user = await _db.AppUsers.AsNoTracking().FirstOrDefaultAsync(e=>e.Id== id);
+        return user;
+    }
 }

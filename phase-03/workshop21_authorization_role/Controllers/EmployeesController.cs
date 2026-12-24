@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using workshop21_authorization_role.Authorization;
 using workshop21_authorization_role.Common;
 using workshop21_authorization_role.Dtos.Employee;
 using workshop21_authorization_role.Services;
@@ -7,6 +9,7 @@ using workshop21_authorization_role.Services.Results;
 
 namespace workshop21_authorization_role.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class EmployeesController : ControllerBase
@@ -18,6 +21,7 @@ namespace workshop21_authorization_role.Controllers
             _employeeService = employeeService;
         }
 
+        [Authorize(Policy = AppPermission.EmployeesRead)]
         [HttpGet]
         public async Task<ActionResult<List<EmployeeResponse>>> GetAll()
         {
@@ -25,6 +29,7 @@ namespace workshop21_authorization_role.Controllers
             return Ok(employees);
         }
 
+        [Authorize(Policy = AppPermission.EmployeesRead)]
         [HttpGet("{id:int}")]
         public async Task<ActionResult<EmployeeResponse>> GetById([FromRoute] int id)
         {
@@ -37,6 +42,7 @@ namespace workshop21_authorization_role.Controllers
             return Ok(employee);
         }
 
+        [Authorize(Policy = AppPermission.EmployeesRead)]
         [HttpGet]
         [Route("[action]")]
         public async Task<ActionResult<PagedResult<EmployeeResponse>>> GetPage(
@@ -49,6 +55,7 @@ namespace workshop21_authorization_role.Controllers
             return Ok(result);
         }
 
+        [Authorize(Policy = AppPermission.EmployeeCreate)]
         [HttpPost]
         public async Task<ActionResult<EmployeeResponse>> Create(
             [FromBody] CreateEmployeeRequest request
@@ -68,6 +75,7 @@ namespace workshop21_authorization_role.Controllers
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
 
+        [Authorize(Policy = AppPermission.EmployeesDelete)]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
@@ -78,6 +86,7 @@ namespace workshop21_authorization_role.Controllers
             return NoContent();
         }
 
+        [Authorize(Policy = AppPermission.EmployeesUpdate)]
         [HttpPut("{id:int}")]
         public async Task<ActionResult<EmployeeResponse>> Update([FromBody] UpdateEmployeeRequest request, [FromRoute] int id)
         {

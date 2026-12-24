@@ -10,4 +10,6 @@ public interface IAuthRepository
     void Add(AppUser user);
 
     Task SaveChangesAsync();
+
+    Task<AppUser?> GetByIdAsync(int id);
 }

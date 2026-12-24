@@ -1,7 +1,11 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using workshop21_authorization_role.Authorization;
+using workshop21_authorization_role.Authorization.Handlers;
+using workshop21_authorization_role.Authorization.Requirements;
 using workshop21_authorization_role.Data;
 using workshop21_authorization_role.Models;
 using workshop21_authorization_role.Options;
@@ -28,7 +32,7 @@ if (
     keyBytes.Length < 32
     || string.IsNullOrWhiteSpace(jwtSettings.Issuer)
     || string.IsNullOrWhiteSpace(jwtSettings.Audience)
-    || jwtSettings.ExpirationMinutes < 0
+    || jwtSettings.ExpirationMinutes <= 0
 )
 {
     throw new InvalidOperationException("Invalid JWT Configuration");
@@ -51,6 +55,7 @@ builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddSingleton(jwtSettings);
 builder.Services.AddScoped<ITokenService, JwtTokenService>();
+builder.Services.AddScoped<IAuthorizationHandler, ActiveAccountHandler>();
 
 builder
     .Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -73,12 +78,56 @@ builder
 
             ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha256 },
             NameClaimType = "name",
+            RoleClaimType = "role",
 
             ClockSkew = TimeSpan.Zero,
         };
     });
 
-builder.Services.AddAuthorization();
+builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy(
+        AppPermission.EmployeesRead,
+        policy =>
+        {
+            policy.RequireAuthenticatedUser();
+
+            policy.RequireClaim("permission", AppPermission.EmployeesRead);
+        }
+    );
+
+    options.AddPolicy(
+        AppPermission.EmployeeCreate,
+        policy =>
+        {
+            policy.RequireAuthenticatedUser();
+
+            policy.RequireClaim("permission", AppPermission.EmployeeCreate);
+        }
+    );
+
+    options.AddPolicy(
+        AppPermission.EmployeesUpdate,
+        policy =>
+        {
+            policy.RequireAuthenticatedUser();
+
+            policy.RequireClaim("permission", AppPermission.EmployeesUpdate);
+        }
+    );
+
+    options.AddPolicy(
+        AppPermission.EmployeesDelete,
+        policy =>
+        {
+            policy.RequireAuthenticatedUser();
+
+            policy.RequireClaim("permission", AppPermission.EmployeesDelete);
+
+            policy.AddRequirements(new ActiveAccountRequirement());
+        }
+    );
+});
 
 var app = builder.Build();
 
@@ -89,6 +138,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 
